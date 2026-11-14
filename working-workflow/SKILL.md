@@ -1,15 +1,31 @@
 ---
 name: working-workflow
-description: Use this skill at the START of any kind of work (feature, bug, refactor, investigation, chore, or any task the user asks you to carry out). It defines how the agent must work. Linear is the single source of truth, the task must exist in Linear before anything else, every step is recorded there, and the issue status must always reflect where the work stands. Triggers include any request to start, take, plan, implement, fix, or continue a task.
+description: Use this skill at the START of any kind of work (feature, bug, refactor, investigation, chore, or any task the user asks you to carry out). First choose a lightweight workflow without Linear for trivial, low-risk edits and documentation-only changes, or a tracked workflow requiring Linear for features, bugs, technical debt, UI/design, and other substantive work. For tracked work, record decisions and progress and keep the issue status current. Triggers include any request to start, take, plan, implement, fix, or continue a task.
 ---
 
 # Working Workflow
 
-This skill defines **how the agent works**. It applies to every piece of work, before any analysis or code.
+This skill defines **how the agent works**. First classify the request to choose the appropriate workflow; not every task needs a Linear issue.
+
+## Choose the workflow
+
+- **Lightweight — no Linear issue required:** trivial, localized, low-risk edits; documentation-only changes (including skill instructions); typos, comments, formatting, or very small code cleanups that do not change behavior or address technical debt as a work item.
+- **Tracked — Linear issue required:** features, bug fixes, technical debt, refactors, UI/design changes, and other substantive work. Classify by purpose and impact, not line count: a one-line bug fix still needs an issue. A typo in UI copy can be lightweight; changing the interface or interaction is tracked work.
+- If the user supplies an issue or explicitly requests tracking, use the tracked workflow even for a small change.
+- Inspect only enough context to classify the request. If the scope is unclear, ask whether tracking is needed before substantive analysis or implementation.
+- If lightweight work expands into tracked work, stop and register it in Linear before continuing with the expanded scope.
+
+## Lightweight workflow (without Linear)
+
+1. Make the requested change directly; do not create an issue or request Linear metadata, statuses, or sub-issues.
+2. Review the diff and run checks appropriate to the change.
+3. Summarize what changed and the verification results in chat, including any remaining limitations.
+
+**Everything below applies only to the tracked workflow.** Do not apply its Linear requirements to lightweight work.
 
 ## Core rules
 
-1. **Linear is the entry and exit point.** Work is taken from Linear or registered in Linear. The issue must exist **before** anything else happens (before analyzing, planning, or coding). If the user asks for something that has no issue, create it first (status `Backlog` or `Todo`), then continue.
+1. **Linear is the entry and exit point for tracked work.** After initial scope classification, take the work from Linear or register it there. The issue must exist **before substantive analysis, planning, or coding**. If the user asks for tracked work that has no issue, create it first (status `Backlog` or `Todo`), then continue.
 2. **The status always tells the truth.** Move the issue as soon as reality changes, never later "in batch". Someone reading Linear must know exactly where the work stands.
 3. **EVERYTHING is recorded in Linear**: analysis, questions, the user's answers, decisions, deliverables, test results, failure reasons. If it was said in chat and it matters, it goes in the issue as a comment or in the description.
 4. **Use the exact status names below.** Some contain typos in the Linear workspace (`Redy for testing`, `Tedted`). Always call `list_issue_statuses` for the team (currently `Guido Builds`, key `GUI`) if in doubt, and use the name exactly as Linear returns it.
@@ -122,7 +138,9 @@ Present the final spec and the list of sub-issues to the user. **Ask for explici
 
 ## Don'ts
 
-- Do not start analysis or code before the issue exists in Linear.
+- Do not require a Linear issue for lightweight work unless the user supplies one or explicitly requests tracking.
+- Do not treat a feature, bug fix, technical debt, or UI/design change as lightweight just because it requires little code.
+- For tracked work, do not start substantive analysis or code before the issue exists in Linear.
 - Do not keep decisions only in chat.
 - Do not work on a deliverable that has no sub-issue.
 - Do not skip statuses to look faster, and do not leave a status stale.
