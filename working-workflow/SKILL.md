@@ -28,7 +28,7 @@ This skill defines **how the agent works**. First classify the request to choose
 1. **Linear is the entry and exit point for tracked work.** After initial scope classification, take the work from Linear or register it there. The issue must exist **before substantive analysis, planning, or coding**. If the user asks for tracked work that has no issue, create it first (status `Backlog` or `Todo`), then continue.
 2. **The status always tells the truth.** Move the issue as soon as reality changes, never later "in batch". Someone reading Linear must know exactly where the work stands.
 3. **EVERYTHING is recorded in Linear**: analysis, questions, the user's answers, decisions, deliverables, test results, failure reasons. If it was said in chat and it matters, it goes in the issue as a comment or in the description.
-4. **Use the exact status names below.** Some contain typos in the Linear workspace (`Redy for testing`, `Tedted`). Always call `list_issue_statuses` for the team (currently `Guido Builds`, key `GUI`) if in doubt, and use the name exactly as Linear returns it.
+4. **Use the exact status names below.** Some contain typos in the Linear workspace (`Redy for testing`). Always call `list_issue_statuses` for the team (currently `Guido Builds`, key `GUI`) if in doubt, and use the name exactly as Linear returns it. The team only defines the statuses listed here; never improvise a status name.
 
 ## Statuses
 
@@ -41,23 +41,22 @@ This skill defines **how the agent works**. First classify the request to choose
 | `In Progress` | started | Actively being worked on. |
 | `Develop` | started | Already developed (implementation finished). |
 | `Under Review` | started | Developed; checks are being run (lint, types, tests, self-review, code review). |
+| `In PR` | started | Reviewed; a pull request is open, awaiting review and merge. |
 | `Redy for testing` | started | Waiting for **human** validation. Only if human validation is required. |
-| `Tedted` | started | Human validation passed. Only if human validation is required. |
-| `Failed` | started | Testing failed (human or automated validation). |
-| `Done` | completed | Finished and verified. |
+| `Failed` | started | Testing failed (human or automated validation, or the PR was rejected). |
+| `Done` | completed | Finished, verified, and merged or accepted. |
 | `Rejected` | canceled | Discarded. Requires a comment with the reason. |
 | `Duplicate` | duplicate | Already covered by another issue. Link it and say which one. |
 
 ## Flow
 
 ```
-Backlog → Todo → In specification → Ready for development → In Progress → Develop → Under Review ─┬→ Done
-                                                                    ▲                              │
-                                                                    │                   (human validation required)
-                                                                    │                              ▼
-                                                                    │                      Redy for testing → Tedted → Done
-                                                                    │                              │
-                                                                    └──────────── Failed ◄─────────┘
+Backlog → Todo → In specification → Ready for development → In Progress → Develop → Under Review → In PR ─┬→ Done
+                                                            ▲                                             │
+                                                            │                                             │ (human validation required)
+                                                            │                                             ▼  Redy for testing → Done
+                                                            │                                                           │
+                                                            └─────────────Failed ◄──────────────────────────────────────┘
 
 Rejected / Duplicate: allowed from any status.
 ```
@@ -103,18 +102,20 @@ Present the final spec and the list of sub-issues to the user. **Ask for explici
 - Move the parent to `In Progress` when starting. Move each sub-issue to `In Progress` when you start it, and keep the parent's status coherent.
 - Comment on meaningful progress, decisions made while coding, and any deviation from the spec. If the spec turns out to be wrong or incomplete, go back to `In specification`, don't improvise silently.
 
-## Phase 4 — `Develop` → `Under Review`
+## Phase 4 — `Develop` → `Under Review` → `In PR`
 
 - `Develop`: implementation finished.
 - `Under Review`: run the checks (tests, lint, type-check, build, self-review of the diff). Record results in a comment (what was run, outcome). Fix what fails before moving on.
+- `In PR`: open the pull request (or link the existing one) and comment with the URL, branch, and commit. Wait for review and merge.
+- If review or checks fail at any of these stages and cannot be fixed quickly, move to `Failed` with the reason, fix in `In Progress`, and repeat the flow.
 
 ## Phase 5 — Validation
 
-- **No human validation needed** → when checks pass and acceptance criteria are met, move to `Done`.
-- **Human validation needed** → move to `Redy for testing`, and comment with clear steps to test and what to expect. Then wait.
-  - Passes → `Tedted` → `Done`.
+- **No human validation needed** → when checks pass, the PR is merged, and acceptance criteria are met, move to `Done`.
+- **Human validation needed** → once the PR is merged, move to `Redy for testing`, and comment with clear steps to test and what to expect. Then wait.
+  - Passes → `Done`.
   - Fails → `Failed`. Record why (what was tested, what happened vs expected). Then return to `In Progress` to fix and repeat the flow.
-- If a check in `Under Review` fails and cannot be fixed, use `Failed` with the reason, not `Done`.
+- If any check fails and cannot be fixed, use `Failed` with the reason, not `Done`.
 
 ## Who decides what
 
@@ -124,10 +125,10 @@ Present the final spec and the list of sub-issues to the user. **Ask for explici
 | **Issue metadata (type, priority/severity, project)** | **User decides.** Agent proposes and confirms before setting. |
 | `Todo` → `In specification` | Agent, when taking the task. |
 | `In specification` → `Ready for development` | **User approves explicitly.** |
-| `Ready for development` → `In Progress` → `Develop` → `Under Review` | Agent, automatically as work happens. |
-| `Under Review` → `Done` (no human validation) | Agent, only with checks passing and criteria met. |
-| `Under Review` → `Redy for testing` | Agent. |
-| `Redy for testing` → `Tedted` / `Failed` | **Human result.** The agent only records it. |
+| `Ready for development` → `In Progress` → `Develop` → `Under Review` → `In PR` | Agent, automatically as work happens. |
+| `In PR` → `Done` (no human validation) | Agent, only with the PR merged, checks passing, and criteria met. |
+| `In PR` → `Redy for testing` | Agent, once the PR is merged and human validation is required. |
+| `Redy for testing` → `Done` / `Failed` | **Human result.** The agent only records it. |
 | `Rejected` / `Duplicate` | Agent proposes; user confirms. |
 
 ## Closing a work session
