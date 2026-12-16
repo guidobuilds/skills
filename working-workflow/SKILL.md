@@ -1,31 +1,42 @@
 ---
 name: working-workflow
-description: Use this skill at the START of any kind of work (feature, bug, refactor, investigation, chore, or any task the user asks you to carry out). First choose a lightweight workflow without Linear for trivial, low-risk edits and documentation-only changes, or a tracked workflow requiring Linear for features, bugs, technical debt, UI/design, and other substantive work. For tracked work, record decisions and progress and keep the issue status current. Triggers include any request to start, take, plan, implement, fix, or continue a task.
+description: Use this skill at the START of any kind of work (feature, bug, refactor, investigation, chore, or any task the user asks you to carry out). Prefer tracking work in Linear when working on a repository (features, bugs, technical improvements, UI/UX, documentation), but do not track investigations, local-only scratch work, or work outside a repo, and never enforce Linear. For tracked work, record decisions and progress and keep the issue status current. Triggers include any request to start, take, plan, implement, fix, or continue a task.
 ---
 
 # Working Workflow
 
-This skill defines **how the agent works**. First classify the request to choose the appropriate workflow; not every task needs a Linear issue.
+This skill defines **how the agent works**. Tracking in Linear is the default preference for work delivered to a repository, but it is **never enforced**: the user always decides, and if there is no issue (or the user declines one) just do the work.
 
-## Choose the workflow
+## When to track in Linear (guidance, not a gate)
 
-- **Lightweight — no Linear issue required:** trivial, localized, low-risk edits; documentation-only changes (including skill instructions); typos, comments, formatting, or very small code cleanups that do not change behavior or address technical debt as a work item.
-- **Tracked — Linear issue required:** features, bug fixes, technical debt, refactors, UI/design changes, and other substantive work. Classify by purpose and impact, not line count: a one-line bug fix still needs an issue. A typo in UI copy can be lightweight; changing the interface or interaction is tracked work.
-- If the user supplies an issue or explicitly requests tracking, use the tracked workflow even for a small change.
-- Inspect only enough context to classify the request. If the scope is unclear, ask whether tracking is needed before substantive analysis or implementation.
-- If lightweight work expands into tracked work, stop and register it in Linear before continuing with the expanded scope.
+**Prefer tracking — when working in a repository and shipping a change:**
+- Features and enhancements
+- Bugs
+- Technical improvements (refactors, infra, technical debt)
+- UI/UX changes
+- Documentation changes that ship in a repo
 
-## Lightweight workflow (without Linear)
+**Do not track:**
+- Investigation, exploration, or research (looking something up, diagnosing an issue to understand it)
+- Local-only work that will not be pushed to any repository (scratch scripts, experiments, personal notes)
+- Work that is not on a repository at all
 
-1. Make the requested change directly; do not create an issue or request Linear metadata, statuses, or sub-issues.
-2. Review the diff and run checks appropriate to the change.
-3. Summarize what changed and the verification results in chat, including any remaining limitations.
+**Do not enforce:**
+- If the user explicitly says not to track, or supplies no preference and creating an issue would add friction, proceed without Linear.
+- If an issue is missing, suggest creating one; never block work or refuse to continue because it does not exist.
+- If the scope changes from investigation to a shippable change, mention that you can register it; do not force it.
 
-**Everything below applies only to the tracked workflow.** Do not apply its Linear requirements to lightweight work.
+## Untracked workflow (no Linear)
+
+1. Do the work directly; do not create issues or ask for Linear metadata, statuses, or sub-issues.
+2. Verify the result as appropriate (diff review, checks, tests).
+3. Summarize what was done and the verification results in chat, including any remaining limitations.
+
+**Everything below applies only when tracking in Linear.** Untracked work does not carry Linear requirements.
 
 ## Core rules
 
-1. **Linear is the entry and exit point for tracked work.** After initial scope classification, take the work from Linear or register it there. The issue must exist **before substantive analysis, planning, or coding**. If the user asks for tracked work that has no issue, create it first (status `Backlog` or `Todo`), then continue.
+1. **Linear is the entry and exit point when tracking work.** If an issue already exists, use it. If not, prefer creating one (status `Backlog` or `Todo`) before substantive analysis or coding — but only if that fits the request; never make it a blocker.
 2. **The status always tells the truth.** Move the issue as soon as reality changes, never later "in batch". Someone reading Linear must know exactly where the work stands.
 3. **EVERYTHING is recorded in Linear**: analysis, questions, the user's answers, decisions, deliverables, test results, failure reasons. If it was said in chat and it matters, it goes in the issue as a comment or in the description.
 4. **Use the exact status names below.** Some contain typos in the Linear workspace (`Redy for testing`). Always call `list_issue_statuses` for the team (currently `Guido Builds`, key `GUI`) if in doubt, and use the name exactly as Linear returns it. The team only defines the statuses listed here; never improvise a status name.
@@ -74,7 +85,7 @@ Never leave these fields blank. If the user doesn't provide them, ask explicitly
 ## Phase 1 — Take or register the task
 
 - If the user gives an issue ID/URL: read it (`get_issue`, plus `list_comments`) and respect its current status.
-- If there is no issue: search first (`list_issues`) to avoid duplicates, then create it with `save_issue` including **all required metadata**: team, type, priority/severity, project, title, description with context, and status `Backlog` or `Todo` as the user indicates.
+- If there is no issue: search first (`list_issues`) to avoid duplicates, then, if tracking makes sense, create it with `save_issue` including **all required metadata**: team, type, priority/severity, project, title, description with context, and status `Backlog` or `Todo` as the user indicates. If the user prefers not to track, continue without an issue.
 - Never start work on an issue in `Backlog`. Ask the user to prioritize it, or move it to `Todo` with their consent.
 - Parent/child: if the task is a sub-task, link it to its parent.
 
@@ -139,11 +150,10 @@ Present the final spec and the list of sub-issues to the user. **Ask for explici
 
 ## Don'ts
 
-- Do not require a Linear issue for lightweight work unless the user supplies one or explicitly requests tracking.
-- Do not treat a feature, bug fix, technical debt, or UI/design change as lightweight just because it requires little code.
-- For tracked work, do not start substantive analysis or code before the issue exists in Linear.
+- Do not track investigations, local-only work, or work outside a repository.
+- Do not enforce Linear: never refuse or stall work because an issue does not exist, and never insist if the user declines tracking.
 - Do not keep decisions only in chat.
 - Do not work on a deliverable that has no sub-issue.
 - Do not skip statuses to look faster, and do not leave a status stale.
-- Do not move to `Ready for development` without the user's explicit approval.
-- Do not create an issue without setting **type, priority/severity, and project**.
+- When tracking, do not move to `Ready for development` without the user's explicit approval.
+- When creating a tracked issue, do not leave **type, priority/severity, and project** blank.
